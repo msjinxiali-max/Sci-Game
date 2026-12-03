@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Air & Gases Quest - HK Junior Science Lab</title>
+  
+  <!-- Creation Hub Database Integration -->
+  <script type="application/json" id="sayo-db-schema">
+  {
+    "collections": [
+      {
+        "name": "gas_lab_submissions",
+        "label": "Gas Lab Submissions",
+        "fields": ["id", "studentName", "score", "streak", "completedAt", "authorUserId"]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #58cc02;
+      --primary-dark: #46a302;
+      --secondary: #1cb0f6;
+      --secondary-dark: #1899d6;
+      --danger: #ff4b4b;
+      --danger-dark: #ea2b2b;
+      --warning: #ff9600;
+      --warning-dark: #e08200;
+      --purple: #ce82ff;
+      --purple-dark: #a855f7;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 40px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 900px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Fredoka', cursive;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--secondary-dark);
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+    }
+    .stat-badge.xp { color: var(--warning-dark); }
+    .stat-badge.streak { color: var(--danger); }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0 8px 0;
+      width: 100%;
+      max-width: 880px;
+      padding: 0 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 6px;
+      border: 2px solid var(--border);
+      border-bottom: 4px solid var(--border);
+      border-radius: var(--radius);
+      background: white;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .tab-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .tab-btn.active {
+      border-color: var(--secondary);
+      border-bottom-color: var(--secondary-dark);
+      color: var(--secondary-dark);
+      background: #eef9ff;
+    }
+    .tab-btn.locked {
+      opacity: 0.55;
+      background: #f1f5f9;
+      cursor: not-allowed;
+    }
+
+    main {
+      width: 100%;
+      max-width: 880px;
+      padding: 6px 16px;
+      flex: 1;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-bottom: 5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      font-weight: 800;
+      font-size: 1rem;
+      border-radius: 16px;
+      border: none;
+      border-bottom: 4px solid;
+      cursor: pointer;
+      transition: transform 0.1s, border-bottom-width 0.1s;
+    }
+    .btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .btn-green {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary-dark);
+    }
+    .btn-blue {
+      background: var(--secondary);
+      color: white;
+      border-color: var(--secondary-dark);
+    }
+    .btn-choice {
+      background: white;
+      border: 2px solid #cbd5e1;
+      border-bottom: 4px solid #94a3b8;
+      color: #1e293b;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-choice:hover {
+      border-color: var(--secondary);
+      background: #f0f9ff;
+    }
+    .btn-choice:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .btn-speaker {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-bottom: 4px solid #4ade80;
+      color: #15803d;
+      padding: 6px 14px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* PART 1: CHUNK BUILDER */
+    .builder-slots {
+      min-height: 64px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .chunk-chip {
+      background: white;
+      border: 2px solid #cbd5e1;
+      border-bottom: 4px solid #94a3b8;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chunk-chip:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .chunk-chip.used {
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    .tiles-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      min-height: 80px;
+      padding: 8px;
+    }
+
+    /* PART 2: GAS JAR & VISUAL BENCH */
+    .gas-jar-container {
+      width: 100%;
+      max-width: 540px;
+      height: 250px;
+      background: radial-gradient(circle at center, #ffffff 40%, #eef4f8 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .jar-drop-target {
+      position: absolute;
+      top: 15px;
+      width: 170px;
+      height: 220px;
+      border: 3px dashed #93c5fd;
+      border-radius: 24px;
+      background: rgba(239, 246, 255, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 10px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .jar-drop-target.hovered {
+      background: rgba(186, 230, 253, 0.7);
+      border-color: var(--secondary);
+    }
+
+    .visual-tool-tray {
+      width: 100%;
+      background: #f1f5f9;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .visual-draggable-tool {
+      background: white;
+      border: 2px solid #cbd5e1;
+      border-bottom: 4px solid #94a3b8;
+      border-radius: 14px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .visual-draggable-tool:hover {
+      border-color: var(--secondary);
+    }
+    .visual-draggable-tool:active {
+      cursor: grabbing;
+      transform: scale(1.04);
+    }
+
+    /* Comparison Distinguishing Card */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .compare-card {
+      background: white;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .choice-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 0.88rem;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    /* PART 3: MATCHING TILES (CLEAN LEFT VS ILLUSTRATED RIGHT) */
+    .app-match-card {
+      background: white;
+      border: 2px solid #e2e8f0;
+      border-bottom: 4px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      min-height: 80px;
+    }
+    .app-match-card.gas-only {
+      justify-content: center;
+      text-align: center;
+    }
+    .app-match-card.selected {
+      border-color: var(--secondary);
+      background: #e0f2fe;
+    }
+    .app-match-card.matched {
+      background: #ecfdf5;
+      border-color: #34d399;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .app-match-card.wrong {
+      background: #fef2f2;
+      border-color: #f87171;
+      animation: shake 0.3s;
+    }
+
+    .app-pic-badge {
+      width: 54px;
+      height: 54px;
+      min-width: 54px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .lock-toast {
+      background: #fee2e2;
+      border: 2px solid #f87171;
+      color: #991b1b;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti" class="confetti-canvas"></canvas>
+
+  <header>
+    <div class="logo-area">
+      <span>🔬</span>
+      <span>Sayo SciLab HK</span>
+    </div>
+    <div class="stats">
+      <div class="stat-badge streak">🔥 <span id="streakCount">1</span></div>
+      <div class="stat-badge xp">⭐ <span id="xpCount">0</span></div>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" id="tab-vocab" onclick="attemptSwitchTab('vocab')">
+      <span style="font-size: 1.2rem;">🧩</span>
+      <span>Part 1: Key Vocab</span>
+    </button>
+    <button class="tab-btn locked" id="tab-lab" onclick="attemptSwitchTab('lab')">
+      <span style="font-size: 1.2rem;" id="tab-lab-icon">🔒</span>
+      <span id="tab-lab-text">Part 2 (Locked)</span>
+    </button>
+    <button class="tab-btn locked" id="tab-apps" onclick="attemptSwitchTab('apps')">
+      <span style="font-size: 1.2rem;" id="tab-apps-icon">🔒</span>
+      <span id="tab-apps-text">Part 3 (Locked)</span>
+    </button>
+  </div>
+
+  <main>
+    <div class="lock-toast" id="lockToast"></div>
+
+    <!-- ==============================================
+         PART 1: DUOLINGO SYLLABLE BUILDER
+    =============================================== -->
+    <section id="screen-vocab" class="screen active">
+      <div class="card" style="padding: 12px; margin-bottom: 10px;">
+        <h2 style="font-size: 1.22rem; color: #1e293b;">Listen & Assemble the Scientific Terms</h2>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          Master all 5 lab terms to unlock the Gas Testing Lab!
+        </p>
+      </div>
+
+      <div style="max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px;">
+        <div class="card" style="padding: 14px;">
+          <div id="duoIllustration" style="height: 105px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px;"></div>
+          <div style="display: flex; justify-content: center; align-items: center; gap: 12px;">
+            <button class="btn-speaker" onclick="speakCurrentWord()">🔊 Listen</button>
+            <span id="duoZhHint" style="font-weight: 800; font-size: 1.15rem; color: #334155;"></span>
+          </div>
+          <div id="duoQueueInfo" style="font-size: 0.8rem; font-weight: 800; color: #94a3b8; margin-top: 6px;"></div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.82rem; font-weight: 800; color: #64748b;">YOUR ASSEMBLY:</div>
+          <div class="builder-slots" id="builderSlots"></div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.82rem; font-weight: 800; color: #64748b;">CHUNK BANK:</div>
+          <div class="tiles-pool" id="tilesPool"></div>
+        </div>
+
+        <button class="btn btn-green" id="checkWordBtn" style="width: 100%;" onclick="checkWordAssembly()">
+          Check Answer ✔️
+        </button>
+
+        <div id="duoFeedback" style="display: none; padding: 10px; border-radius: 12px; font-weight: 800; text-align: center;"></div>
+      </div>
+    </section>
+
+    <!-- ==============================================
+         PART 2: GAS JAR & DISTINGUISHING LAB
+    =============================================== -->
+    <section id="screen-lab" class="screen">
+      <div id="labMissionsContainer">
+        <div class="card" style="padding: 10px 16px; margin-bottom: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <span style="font-size: 0.78rem; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Investigation Target</span>
+              <div id="labGasTitle" style="font-size: 1.2rem; font-weight: 900; color: #0f172a;">Mission 1: Oxygen (O₂)</div>
+            </div>
+            <div style="background: #eef2ff; color: #3730a3; padding: 4px 10px; border-radius: 10px; font-weight: 800; font-size: 0.88rem;" id="moleculeFormulaBadge">
+              Molecules: O₂
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
+          <div class="gas-jar-container" id="gasJarBox">
+            <canvas id="moleculeCanvas" width="540" height="250" style="position: absolute; top: 0; left: 0; pointer-events: none;"></canvas>
+
+            <svg width="210" height="240" viewBox="0 0 210 240" style="position: relative; z-index: 2;">
+              <path d="M 45 35 L 165 35 L 165 210 C 165 225, 150 235, 135 235 L 75 235 C 60 235, 45 225, 45 210 Z" fill="rgba(224, 242, 254, 0.25)" stroke="#64748b" stroke-width="4"/>
+              <ellipse cx="105" cy="35" rx="60" ry="12" fill="none" stroke="#64748b" stroke-width="4"/>
+              <text x="105" y="140" text-anchor="middle" font-size="16" font-weight="900" fill="#334155" id="jarCenterLabel">Oxygen (O₂)</text>
+              <g id="reactionGfx"></g>
+            </svg>
+
+            <div class="jar-drop-target" id="jarDropZone">
+              <span style="font-size: 0.78rem; font-weight: 800; color: #0284c7; text-align: center;">⬇️ DRAG TOOL HERE TO TEST</span>
+            </div>
+          </div>
+
+          <div id="labInstructionText" style="font-weight: 800; font-size: 0.98rem; color: #1e293b; text-align: center;">
+            Step 1: Drag the correct testing apparatus into the Gas Jar mouth!
+          </div>
+
+          <div class="visual-tool-tray" id="toolTray"></div>
+
+          <div class="card" id="obsQuestionCard" style="width: 100%; display: none; padding: 14px;">
+            <h3 style="font-size: 1.1rem; color: #0f172a; margin-bottom: 4px;">Predict the Observation:</h3>
+            <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 10px;">State what will be observed when this tool enters the gas jar:</p>
+            <div id="obsChoicesList" style="display: grid; grid-template-columns: 1fr; gap: 8px;"></div>
+          </div>
+
+          <button class="btn btn-green" id="nextLabBtn" style="display: none; width: 100%;" onclick="proceedToNextGas()">
+            Continue to Next Gas ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- Section B: Distinguishing Challenge -->
+      <div id="distinguishChallengeContainer" style="display: none;">
+        <div class="card" style="padding: 14px; margin-bottom: 12px; background: #f0fdf4; border-color: #86efac;">
+          <h2 style="font-size: 1.25rem; color: #166534;">🌟 Special Mission: Distinguish O₂ vs CO₂</h2>
+          <p style="font-size: 0.9rem; color: #15803d;">
+            How do we tell Oxygen and Carbon Dioxide apart using different tests?
+          </p>
+        </div>
+
+        <div class="card" id="distinguishCard" style="padding: 16px;">
+          <div style="font-size: 0.82rem; font-weight: 900; color: #94a3b8; text-transform: uppercase;" id="distinguishStepNum">Test 1 of 4</div>
+          <h3 style="font-size: 1.15rem; color: #0f172a; margin: 6px 0 12px;" id="distinguishTitle"></h3>
+
+          <div class="compare-grid">
+            <div class="compare-card">
+              <div style="font-weight: 900; color: #ef4444; font-size: 1.05rem;">Oxygen (O₂)</div>
+              <p style="font-size: 0.92rem; font-weight: 800; margin-top: 8px; color: #334155;" id="distinguishO2Prompt"></p>
+            </div>
+            <div class="compare-card">
+              <div style="font-weight: 900; color: #0284c7; font-size: 1.05rem;">Carbon Dioxide (CO₂)</div>
+              <p style="font-size: 0.92rem; font-weight: 800; margin-top: 8px; color: #334155;" id="distinguishCO2Prompt"></p>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <p style="font-weight: 800; font-size: 0.92rem; color: #475569; margin-bottom: 10px;">Select the correct pair of observations:</p>
+            <div id="distinguishChoices" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================================
+         PART 3: DAILY APPLICATIONS (NO HINTS ON LEFT)
+    =============================================== -->
+    <section id="screen-apps" class="screen">
+      <div class="card" style="padding: 12px 16px; margin-bottom: 10px;">
+        <h2 style="font-size: 1.2rem; color: #1e293b;">Daily Applications of Gases in Air</h2>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          Tap a gas on the left, then find its matching real-world application with picture clues on the right!
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <!-- Left: Pure Gas Names Only (NO Word Hints) -->
+        <div id="colGases" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        <!-- Right: Daily Applications with Picture Hints -->
+        <div id="colApps" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+
+      <div class="card" id="completionCard" style="display: none; margin-top: 14px; padding: 18px;">
+        <div style="font-size: 3rem;">🎉</div>
+        <h2 style="font-size: 1.5rem; color: #15803d; margin: 6px 0;">All 3 Parts Completed!</h2>
+        <p style="font-size: 0.92rem; color: #475569; margin-bottom: 12px;">
+          Submit your score to your teacher's records:
+        </p>
+        <div style="display: flex; justify-content: center; gap: 8px; max-width: 360px; margin: 0 auto 10px;">
+          <input type="text" id="studentNameInput" placeholder="Student Name / Class No." style="padding: 8px 12px; border: 2px solid #cbd5e1; border-radius: 12px; font-weight: 700; flex: 1; outline: none;"/>
+          <button class="btn btn-green" id="submitDbBtn" onclick="submitLabResults()">Submit 📤</button>
+        </div>
+        <div id="dbStatus" style="font-size: 0.88rem; font-weight: 800; color: #16a34a; display: none;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* AUDIO SYNTHESIS & SFX */
+    let actx = null;
+    function playTone(freq, type = 'sine', duration = 0.15) {
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = actx.createOscillator();
+        const gain = actx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, actx.currentTime);
+        gain.gain.setValueAtTime(0.08, actx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(actx.destination);
+        osc.start();
+        osc.stop(actx.currentTime + duration);
+      } catch (e) {}
+    }
+    function soundCorrect() {
+      playTone(523.25, 'triangle', 0.1);
+      setTimeout(() => playTone(659.25, 'triangle', 0.12), 90);
+      setTimeout(() => playTone(783.99, 'triangle', 0.25), 180);
+    }
+    function soundWrong() {
+      playTone(220, 'sawtooth', 0.18);
+      setTimeout(() => playTone(180, 'sawtooth', 0.22), 120);
+    }
+    function soundPop() { playTone(440, 'sine', 0.05); }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-GB';
+        utterance.rate = 0.85;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    let totalXp = 0;
+    let streak = 1;
+    function addXp(pts) {
+      totalXp += pts;
+      document.getElementById('xpCount').textContent = totalXp;
+    }
+
+    /* PROGRESSION LOCK */
+    let part1Completed = false;
+    let part2Completed = false;
+
+    function showLockToast(msg) {
+      const toast = document.getElementById('lockToast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      soundWrong();
+      setTimeout(() => toast.style.display = 'none', 2500);
+    }
+
+    function attemptSwitchTab(target) {
+      if (target === 'lab' && !part1Completed) {
+        showLockToast("🔒 Complete Part 1 (Key Vocab) first to unlock the Gas Testing Lab!");
+        return;
+      }
+      if (target === 'apps' && !part2Completed) {
+        showLockToast("🔒 Complete Part 2 (Gas Lab & Distinguishing Challenge) first to unlock Part 3!");
+        return;
+      }
+      directSwitchTab(target);
+    }
+
+    function directSwitchTab(target) {
+      soundPop();
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+      if (target === 'vocab') {
+        document.getElementById('tab-vocab').classList.add('active');
+        document.getElementById('screen-vocab').classList.add('active');
+      } else if (target === 'lab') {
+        document.getElementById('tab-lab').classList.add('active');
+        document.getElementById('screen-lab').classList.add('active');
+        initLabMission();
+      } else {
+        document.getElementById('tab-apps').classList.add('active');
+        document.getElementById('screen-apps').classList.add('active');
+        initMatchingGame();
+      }
+    }
+
+    function unlockPart2() {
+      part1Completed = true;
+      const tab = document.getElementById('tab-lab');
+      tab.classList.remove('locked');
+      document.getElementById('tab-lab-icon').textContent = '🧪';
+      document.getElementById('tab-lab-text').textContent = 'Part 2: Gas Lab';
+    }
+
+    function unlockPart3() {
+      part2Completed = true;
+      const tab = document.getElementById('tab-apps');
+      tab.classList.remove('locked');
+      document.getElementById('tab-apps-icon').textContent = '🖼️';
+      document.getElementById('tab-apps-text').textContent = 'Part 3: Daily Uses';
+    }
+
+    /* PART 1: DUOLINGO SYLLABLE BUILDER */
+    const originalVocabItems = [
+      {
+        id: "glowing",
+        fullTerm: "Glowing splint",
+        zh: "帶火星的木條",
+        correctChunks: ["Glow-", "-ing", "splint"],
+        trapChunks: ["Glow-ed", "split", "flame"],
+        svg: `<svg viewBox="0 0 160 80" width="130"><line x1="20" y1="65" x2="110" y2="28" stroke="#b45309" stroke-width="7" stroke-linecap="round"/><circle cx="114" cy="26" r="8" fill="#ef4444"/><circle cx="114" cy="26" r="4" fill="#fbbf24"/><circle cx="123" cy="17" r="2" fill="#f97316"/></svg>`
+      },
+      {
+        id: "burning",
+        fullTerm: "Burning splint",
+        zh: "燃燒中的木條",
+        correctChunks: ["Burn-", "-ing", "splint"],
+        trapChunks: ["Burn-ed", "split", "light"],
+        svg: `<svg viewBox="0 0 160 80" width="130"><line x1="20" y1="65" x2="105" y2="30" stroke="#b45309" stroke-width="7" stroke-linecap="round"/><path d="M 105 30 C 105 12, 120 10, 115 4 C 126 18, 128 28, 118 36 Z" fill="#f97316"/><path d="M 107 29 C 110 18, 118 15, 116 10 C 121 18, 122 24, 116 32 Z" fill="#fbbf24"/></svg>`
+      },
+      {
+        id: "indicator",
+        fullTerm: "Hydrogencarbonate indicator",
+        zh: "碳酸氫鹽指示劑",
+        correctChunks: ["Hydro-", "-gen-", "carbonate", "in-", "-di-", "-ca-", "-tor"],
+        trapChunks: ["oxide", "carbide", "acid"],
+        svg: `<svg viewBox="0 0 160 80" width="130"><rect x="30" y="15" width="28" height="46" rx="4" fill="#fee2e2" stroke="#64748b" stroke-width="2"/><rect x="32" y="35" width="24" height="24" fill="#ef4444"/><text x="44" y="72" font-size="9" text-anchor="middle" fill="#dc2626">Red</text><path d="M 68 38 L 86 38" stroke="#94a3b8" stroke-width="2"/><polygon points="86,34 94,38 86,42" fill="#94a3b8"/><rect x="98" y="15" width="28" height="46" rx="4" fill="#fef9c3" stroke="#64748b" stroke-width="2"/><rect x="100" y="35" width="24" height="24" fill="#eab308"/><text x="112" y="72" font-size="9" text-anchor="middle" fill="#ca8a04">+ CO₂ (Yellow)</text></svg>`
+      },
+      {
+        id: "limewater",
+        fullTerm: "Limewater",
+        zh: "石灰水",
+        correctChunks: ["Lime-", "-water"],
+        trapChunks: ["Line-", "liquid", "lemon"],
+        svg: `<svg viewBox="0 0 160 80" width="130"><rect x="30" y="12" width="26" height="52" rx="13" fill="#f0f9ff" stroke="#64748b" stroke-width="2"/><rect x="32" y="35" width="22" height="26" rx="10" fill="#e2e8f0"/><text x="43" y="75" font-size="9" text-anchor="middle" fill="#64748b">Clear</text><path d="M 68 38 L 86 38" stroke="#94a3b8" stroke-width="2"/><polygon points="86,34 94,38 86,42" fill="#94a3b8"/><rect x="98" y="12" width="26" height="52" rx="13" fill="#ffffff" stroke="#64748b" stroke-width="2"/><rect x="100" y="35" width="22" height="26" rx="10" fill="#cbd5e1"/><text x="111" y="75" font-size="9" text-anchor="middle" fill="#334155">Milky</text></svg>`
+      },
+      {
+        id: "cobalt",
+        fullTerm: "Cobalt chloride paper",
+        zh: "乾燥氯化鈷試紙",
+        correctChunks: ["Co-", "-balt", "chlo-", "-ride", "pa-", "-per"],
+        trapChunks: ["carbon", "chlorine", "plastic"],
+        svg: `<svg viewBox="0 0 160 80" width="130"><rect x="25" y="20" width="28" height="42" rx="3" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/><text x="39" y="74" font-size="9" text-anchor="middle" fill="#1e40af">Blue</text><text x="72" y="35" font-size="14">💧</text><path d="M 66 42 L 86 42" stroke="#94a3b8" stroke-width="2"/><polygon points="86,38 94,42 86,46" fill="#94a3b8"/><rect x="102" y="20" width="28" height="42" rx="3" fill="#f472b6" stroke="#db2777" stroke-width="2"/><text x="116" y="74" font-size="9" text-anchor="middle" fill="#be185d">Pink</text></svg>`
+      }
+    ];
+
+    let duoQueue = [...originalVocabItems];
+    let currentAssembledChunks = [];
+
+    function renderCurrentDuoItem() {
+      if (duoQueue.length === 0) {
+        launchConfetti();
+        unlockPart2();
+        document.getElementById('screen-vocab').innerHTML = `
+          <div class="card" style="padding: 30px;">
+            <div style="font-size: 3.5rem;">🎉</div>
+            <h2 style="font-size: 1.6rem; color: #15803d; margin: 8px 0;">Part 1 Mastered!</h2>
+            <p style="font-size: 0.95rem; color: #475569; margin-bottom: 18px;">
+              You have assembled every lab term accurately. Part 2 (Gas Lab) is now UNLOCKED!
+            </p>
+            <button class="btn btn-green" onclick="directSwitchTab('lab')">
+              Enter Gas Testing Lab ➡️
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const item = duoQueue[0];
+      document.getElementById('duoIllustration').innerHTML = item.svg;
+      document.getElementById('duoZhHint').textContent = item.zh;
+      document.getElementById('duoQueueInfo').textContent = `Remaining terms: ${duoQueue.length}`;
+      currentAssembledChunks = [];
+
+      const slots = document.getElementById('builderSlots');
+      slots.innerHTML = '<span style="color:#94a3b8; font-size:0.85rem;">Tap chunks below to assemble</span>';
+
+      const allChunks = [...item.correctChunks, ...item.trapChunks].sort(() => 0.5 - Math.random());
+      const pool = document.getElementById('tilesPool');
+      pool.innerHTML = '';
+
+      allChunks.forEach(chunkText => {
+        const chip = document.createElement('div');
+        chip.className = 'chunk-chip';
+        chip.textContent = chunkText;
+        chip.onclick = () => {
+          soundPop();
+          chip.classList.add('used');
+          if (currentAssembledChunks.length === 0) slots.innerHTML = '';
+
+          const inSlot = document.createElement('div');
+          inSlot.className = 'chunk-chip';
+          inSlot.style.borderColor = 'var(--secondary)';
+          inSlot.textContent = chunkText;
+          inSlot.onclick = () => {
+            soundPop();
+            inSlot.remove();
+            chip.classList.remove('used');
+            const idx = currentAssembledChunks.indexOf(chunkText);
+            if (idx !== -1) currentAssembledChunks.splice(idx, 1);
+            if (currentAssembledChunks.length === 0) {
+              slots.innerHTML = '<span style="color:#94a3b8; font-size:0.85rem;">Tap chunks below to assemble</span>';
+            }
+          };
+          slots.appendChild(inSlot);
+          currentAssembledChunks.push(chunkText);
+        };
+        pool.appendChild(chip);
+      });
+
+      document.getElementById('duoFeedback').style.display = 'none';
+      document.getElementById('checkWordBtn').style.display = 'inline-flex';
+      document.getElementById('checkWordBtn').textContent = 'Check Answer ✔️';
+      document.getElementById('checkWordBtn').onclick = checkWordAssembly;
+
+      speakText(item.fullTerm);
+    }
+
+    function speakCurrentWord() {
+      if (duoQueue.length > 0) speakText(duoQueue[0].fullTerm);
+    }
+
+    function checkWordAssembly() {
+      const item = duoQueue[0];
+      const fb = document.getElementById('duoFeedback');
+      fb.style.display = 'block';
+
+      const isExact = JSON.stringify(currentAssembledChunks) === JSON.stringify(item.correctChunks);
+
+      if (isExact) {
+        soundCorrect();
+        addXp(15);
+        fb.style.background = '#dcfce7';
+        fb.style.color = '#15803d';
+        fb.innerHTML = `✅ <strong>Perfect!</strong> <em>${item.fullTerm}</em> (+15 XP)`;
+        duoQueue.shift();
+        document.getElementById('checkWordBtn').textContent = 'Continue ➡️';
+        document.getElementById('checkWordBtn').onclick = () => renderCurrentDuoItem();
+      } else {
+        soundWrong();
+        fb.style.background = '#fee2e2';
+        fb.style.color = '#991b1b';
+        fb.innerHTML = `❌ <strong>Mistake made!</strong> This term will appear again at the end for practice!`;
+        const failedItem = duoQueue.shift();
+        duoQueue.push(failedItem);
+        document.getElementById('checkWordBtn').textContent = 'Next Term ➡️';
+        document.getElementById('checkWordBtn').onclick = () => renderCurrentDuoItem();
+      }
+    }
+
+    renderCurrentDuoItem();
+
+    /* PART 2: GAS JAR (SHUFFLED TOOLS & SHUFFLED CHOICES) */
+    const labGasMissions = [
+      {
+        gas: "Oxygen Gas",
+        formula: "O₂",
+        centerText: "Oxygen (O₂)",
+        toolNeededId: "glowing_splint",
+        obsQuestion: "What is observed when a glowing splint is placed into Oxygen?",
+        obsChoices: [
+          { text: "It relights into a bright flame ✨", correct: true },
+          { text: "It goes out immediately with white smoke 💨", correct: false },
+          { text: "It turns the gas jar milky white ⚪", correct: false }
+        ],
+        animType: "relight"
+      },
+      {
+        gas: "Carbon Dioxide",
+        formula: "CO₂",
+        centerText: "Carbon Dioxide (CO₂)",
+        toolNeededId: "limewater_dropper",
+        obsQuestion: "What is observed when limewater is tested with Carbon Dioxide?",
+        obsChoices: [
+          { text: "Turns from colourless to milky (cloudy) ⚪", correct: true },
+          { text: "Relights into a bright yellow flame ✨", correct: false },
+          { text: "Turns from bright blue to pink 🌸", correct: false }
+        ],
+        animType: "milky"
+      },
+      {
+        gas: "Water Vapour",
+        formula: "H₂O",
+        centerText: "Water Vapour (H₂O)",
+        toolNeededId: "cobalt_paper",
+        obsQuestion: "What happens to dry cobalt chloride paper in Water Vapour?",
+        obsChoices: [
+          { text: "Turns from dry blue to pink 🌸", correct: true },
+          { text: "Turns from pink to bright blue 🔵", correct: false },
+          { text: "Turns from bright red to yellow 🟡", correct: false }
+        ],
+        animType: "pink"
+      },
+      {
+        gas: "Nitrogen Gas & Noble Gases",
+        formula: "N₂",
+        centerText: "Nitrogen (N₂) / Inert Gas",
+        toolNeededId: "no_simple_test",
+        obsQuestion: "Is there a simple chemical test for Nitrogen / Noble gases in the school lab?",
+        obsChoices: [
+          { text: "There is NO simple chemical test (splint going out is not specific, CO₂ does the same) 🛡️", correct: true },
+          { text: "Yes, glowing splint relights into a bright flame 🪵", correct: false },
+          { text: "Yes, limewater turns cloudy white 🥛", correct: false }
+        ],
+        animType: "no_test"
+      }
+    ];
+
+    let labMissionIndex = 0;
+    let molecules = [];
+    let moleculeAnimId = null;
+
+    function startMoleculeSimulation(formula) {
+      const canvas = document.getElementById('moleculeCanvas');
+      const ctx = canvas.getContext('2d');
+      molecules = [];
+      const count = 18;
+
+      for (let i = 0; i < count; i++) {
+        molecules.push({
+          x: 210 + Math.random() * 120,
+          y: 65 + Math.random() * 135,
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: (Math.random() - 0.5) * 1.1,
+          formula: formula
+        });
+      }
+
+      if (moleculeAnimId) cancelAnimationFrame(moleculeAnimId);
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        molecules.forEach(m => {
+          m.x += m.vx; m.y += m.vy;
+          if (m.x < 195 || m.x > 345) m.vx *= -1;
+          if (m.y < 55 || m.y > 215) m.vy *= -1;
+
+          if (m.formula === 'O₂') {
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.arc(m.x - 5, m.y, 6, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(m.x + 5, m.y, 6, 0, Math.PI*2); ctx.fill();
+          } else if (m.formula === 'CO₂') {
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.arc(m.x, m.y, 6, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.arc(m.x - 10, m.y, 5, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(m.x + 10, m.y, 5, 0, Math.PI*2); ctx.fill();
+          } else if (m.formula === 'H₂O') {
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath(); ctx.arc(m.x, m.y, 6, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath(); ctx.arc(m.x - 6, m.y - 5, 3.5, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(m.x + 6, m.y - 5, 3.5, 0, Math.PI*2); ctx.fill();
+          } else {
+            ctx.fillStyle = '#3b82f6';
+            ctx.beginPath(); ctx.arc(m.x - 5, m.y, 5.5, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(m.x + 5, m.y, 5.5, 0, Math.PI*2); ctx.fill();
+          }
+        });
+        moleculeAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    const visualTools = [
+      {
+        id: "glowing_splint",
+        name: "Glowing Splint",
+        svg: `<svg viewBox="0 0 80 40" width="70" height="35"><line x1="10" y1="28" x2="65" y2="12" stroke="#b45309" stroke-width="5" stroke-linecap="round"/><circle cx="68" cy="11" r="5" fill="#ef4444"/><circle cx="68" cy="11" r="2.5" fill="#fef08a"/></svg>`
+      },
+      {
+        id: "limewater_dropper",
+        name: "Limewater Dropper",
+        svg: `<svg viewBox="0 0 80 40" width="70" height="35"><rect x="15" y="14" width="45" height="12" rx="4" fill="#f0f9ff" stroke="#64748b" stroke-width="2"/><ellipse cx="14" cy="20" rx="6" ry="8" fill="#ef4444"/><polygon points="60,16 75,20 60,24" fill="#94a3b8"/></svg>`
+      },
+      {
+        id: "cobalt_paper",
+        name: "Dry Cobalt Paper",
+        svg: `<svg viewBox="0 0 80 40" width="70" height="35"><rect x="20" y="8" width="40" height="24" rx="3" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/><text x="40" y="24" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle">BLUE</text></svg>`
+      },
+      {
+        id: "no_simple_test",
+        name: "No Simple Test",
+        svg: `<svg viewBox="0 0 80 40" width="70" height="35"><circle cx="40" cy="20" r="14" fill="#fee2e2" stroke="#ef4444" stroke-width="3"/><line x1="30" y1="10" x2="50" y2="30" stroke="#ef4444" stroke-width="3"/></svg>`
+      }
+    ];
+
+    function initLabMission() {
+      document.getElementById('labMissionsContainer').style.display = 'block';
+      document.getElementById('distinguishChallengeContainer').style.display = 'none';
+
+      const mission = labGasMissions[labMissionIndex];
+      document.getElementById('labGasTitle').textContent = `Mission ${labMissionIndex + 1}: ${mission.gas}`;
+      document.getElementById('moleculeFormulaBadge').textContent = `Molecules: ${mission.formula}`;
+      document.getElementById('jarCenterLabel').textContent = mission.centerText;
+      document.getElementById('labInstructionText').innerHTML = "Step 1: Drag the correct testing apparatus into the Gas Jar mouth!";
+      document.getElementById('obsQuestionCard').style.display = 'none';
+      document.getElementById('nextLabBtn').style.display = 'none';
+      document.getElementById('reactionGfx').innerHTML = '';
+
+      startMoleculeSimulation(mission.formula);
+      populateVisualBench();
+    }
+
+    function populateVisualBench() {
+      const tray = document.getElementById('toolTray');
+      tray.innerHTML = '';
+
+      // Randomize tools bench
+      const shuffledTools = [...visualTools].sort(() => 0.5 - Math.random());
+
+      shuffledTools.forEach(tool => {
+        const item = document.createElement('div');
+        item.className = 'visual-draggable-tool';
+        item.innerHTML = `
+          ${tool.svg}
+          <span style="font-weight:800; font-size:0.82rem; color:#334155;">${tool.name}</span>
+        `;
+        item.onpointerdown = (e) => startToolDrag(e, tool);
+        tray.appendChild(item);
+      });
+    }
+
+    let draggedToolObj = null;
+    let dragCloneEl = null;
+
+    function startToolDrag(e, tool) {
+      draggedToolObj = tool;
+      soundPop();
+
+      dragCloneEl = document.createElement('div');
+      dragCloneEl.className = 'visual-draggable-tool';
+      dragCloneEl.style.position = 'fixed';
+      dragCloneEl.style.zIndex = '9999';
+      dragCloneEl.style.pointerEvents = 'none';
+      dragCloneEl.style.transform = 'translate(-50%, -50%)';
+      dragCloneEl.style.boxShadow = '0 10px 25px rgba(0,0,0,0.15)';
+      dragCloneEl.innerHTML = tool.svg;
+      document.body.appendChild(dragCloneEl);
+
+      moveDragClone(e.clientX, e.clientY);
+      window.onpointermove = (ev) => moveDragClone(ev.clientX, ev.clientY);
+      window.onpointerup = (ev) => finishDrag(ev);
+    }
+
+    function moveDragClone(x, y) {
+      if (!dragCloneEl) return;
+      dragCloneEl.style.left = x + 'px';
+      dragCloneEl.style.top = y + 'px';
+
+      const dropZone = document.getElementById('jarDropZone');
+      const rect = dropZone.getBoundingClientRect();
+      if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+        dropZone.classList.add('hovered');
+      } else {
+        dropZone.classList.remove('hovered');
+      }
+    }
+
+    function finishDrag(e) {
+      window.onpointermove = null;
+      window.onpointerup = null;
+
+      const dropZone = document.getElementById('jarDropZone');
+      dropZone.classList.remove('hovered');
+      const rect = dropZone.getBoundingClientRect();
+
+      const dropped = (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom);
+
+      if (dragCloneEl) {
+        dragCloneEl.remove();
+        dragCloneEl = null;
+      }
+
+      if (dropped && draggedToolObj) {
+        handleToolDropped(draggedToolObj.id);
+      }
+      draggedToolObj = null;
+    }
+
+    function handleToolDropped(toolId) {
+      const mission = labGasMissions[labMissionIndex];
+
+      if (toolId === mission.toolNeededId) {
+        soundCorrect();
+        document.getElementById('labInstructionText').innerHTML = `✅ <strong>Apparatus placed!</strong> Predict the observation:`;
+        showObservationQuestion();
+      } else {
+        soundWrong();
+        document.getElementById('labInstructionText').innerHTML = `❌ Incorrect apparatus for ${mission.gas}. Try another tool from the bench!`;
+      }
+    }
+
+    function showObservationQuestion() {
+      const mission = labGasMissions[labMissionIndex];
+      const card = document.getElementById('obsQuestionCard');
+      const list = document.getElementById('obsChoicesList');
+      list.innerHTML = '';
+      card.style.display = 'block';
+
+      // Randomize choices order
+      const shuffled = [...mission.obsChoices].sort(() => 0.5 - Math.random());
+      const letters = ['A', 'B', 'C', 'D'];
+
+      shuffled.forEach((choice, idx) => {
+        const btn = document.createElement('div');
+        btn.className = 'btn-choice';
+        btn.innerHTML = `
+          <span class="choice-badge">${letters[idx]}</span>
+          <span style="flex:1;">${choice.text}</span>
+        `;
+        btn.onclick = () => {
+          if (choice.correct) {
+            soundCorrect();
+            addXp(20);
+            card.style.display = 'none';
+            document.getElementById('labInstructionText').innerHTML = `🎯 <strong>Correct!</strong> Watch the reaction inside the gas jar:`;
+            triggerReactionAnimation();
+          } else {
+            soundWrong();
+            alert("Not quite! Think carefully about the scientific observation.");
+          }
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    function triggerReactionAnimation() {
+      const mission = labGasMissions[labMissionIndex];
+      const g = document.getElementById('reactionGfx');
+
+      if (mission.animType === 'relight') {
+        g.innerHTML = `
+          <line x1="105" y1="40" x2="105" y2="135" stroke="#b45309" stroke-width="5"/>
+          <path d="M 95 135 C 90 90, 120 80, 105 60 C 125 90, 130 115, 110 140 Z" fill="#f97316"/>
+          <path d="M 100 133 C 98 103, 115 93, 107 75 C 119 103, 117 121, 107 137 Z" fill="#fbbf24"/>
+        `;
+      } else if (mission.animType === 'milky') {
+        g.innerHTML = `
+          <ellipse cx="105" cy="175" rx="45" ry="28" fill="rgba(255,255,255,0.85)"/>
+          <ellipse cx="105" cy="165" rx="35" ry="18" fill="rgba(226,232,240,0.9)"/>
+          <text x="105" y="180" text-anchor="middle" font-size="11" font-weight="900" fill="#334155">Milky Precipitate</text>
+        `;
+      } else if (mission.animType === 'pink') {
+        g.innerHTML = `
+          <rect x="93" y="60" width="24" height="80" rx="3" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
+          <text x="105" y="165" text-anchor="middle" font-size="12" font-weight="900" fill="#be185d">Turned Pink!</text>
+        `;
+      } else {
+        g.innerHTML = `
+          <circle cx="105" cy="125" r="26" fill="#fee2e2" stroke="#ef4444" stroke-width="3"/>
+          <text x="105" y="132" text-anchor="middle" font-size="20">🚫</text>
+          <text x="105" y="175" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">No Simple Test</text>
+        `;
+      }
+
+      document.getElementById('nextLabBtn').style.display = 'inline-flex';
+    }
+
+    function proceedToNextGas() {
+      labMissionIndex++;
+      if (labMissionIndex < labGasMissions.length) {
+        initLabMission();
+      } else {
+        startDistinguishingChallenge();
+      }
+    }
+
+    /* DISTINGUISHING CHALLENGE (SHUFFLED OPTIONS) */
+    const distinguishTests = [
+      {
+        title: "Test with a BURNING SPLINT 🔥",
+        o2Prompt: "What happens in Oxygen?",
+        co2Prompt: "What happens in Carbon Dioxide?",
+        choices: [
+          { text: "O₂: Burns more brightly | CO₂: Splint goes out (extinguishes)", correct: true },
+          { text: "O₂: Splint goes out | CO₂: Burns more brightly", correct: false },
+          { text: "O₂: Relights into flame | CO₂: Burns with a blue flame", correct: false }
+        ]
+      },
+      {
+        title: "Test with a GLOWING SPLINT 🪵",
+        o2Prompt: "What happens in Oxygen?",
+        co2Prompt: "What happens in Carbon Dioxide?",
+        choices: [
+          { text: "O₂: Relights into a flame | CO₂: Does not relight", correct: true },
+          { text: "O₂: Explodes with a squeaky pop | CO₂: Turns milky", correct: false },
+          { text: "O₂: Does not relight | CO₂: Relights into a flame", correct: false }
+        ]
+      },
+      {
+        title: "Test with LIMEWATER 🥛",
+        o2Prompt: "What happens in Oxygen?",
+        co2Prompt: "What happens in Carbon Dioxide?",
+        choices: [
+          { text: "O₂: Remains colourless | CO₂: Turns from colourless to milky", correct: true },
+          { text: "O₂: Turns milky white | CO₂: Remains colourless", correct: false },
+          { text: "O₂: Turns from red to yellow | CO₂: Turns pink", correct: false }
+        ]
+      },
+      {
+        title: "Test with HYDROGENCARBONATE INDICATOR 🔴",
+        o2Prompt: "What happens in Oxygen?",
+        co2Prompt: "What happens in Carbon Dioxide?",
+        choices: [
+          { text: "O₂: Stays RED | CO₂: Turns from RED to YELLOW", correct: true },
+          { text: "O₂: Turns yellow | CO₂: Stays red", correct: false },
+          { text: "O₂: Turns blue | CO₂: Turns milky", correct: false }
+        ]
+      }
+    ];
+
+    let currentDistinguishIdx = 0;
+
+    function startDistinguishingChallenge() {
+      document.getElementById('labMissionsContainer').style.display = 'none';
+      document.getElementById('distinguishChallengeContainer').style.display = 'block';
+      currentDistinguishIdx = 0;
+      renderDistinguishStep();
+    }
+
+    function renderDistinguishStep() {
+      const q = distinguishTests[currentDistinguishIdx];
+      document.getElementById('distinguishStepNum').textContent = `Comparison ${currentDistinguishIdx + 1} of ${distinguishTests.length}`;
+      document.getElementById('distinguishTitle').textContent = q.title;
+      document.getElementById('distinguishO2Prompt').textContent = q.o2Prompt;
+      document.getElementById('distinguishCO2Prompt').textContent = q.co2Prompt;
+
+      const choicesBox = document.getElementById('distinguishChoices');
+      choicesBox.innerHTML = '';
+
+      const shuffled = [...q.choices].sort(() => 0.5 - Math.random());
+      const letters = ['A', 'B', 'C', 'D'];
+
+      shuffled.forEach((ch, idx) => {
+        const btn = document.createElement('div');
+        btn.className = 'btn-choice';
+        btn.innerHTML = `
+          <span class="choice-badge">${letters[idx]}</span>
+          <span style="flex:1;">${ch.text}</span>
+        `;
+        btn.onclick = () => {
+          if (ch.correct) {
+            soundCorrect();
+            addXp(25);
+            currentDistinguishIdx++;
+            if (currentDistinguishIdx < distinguishTests.length) {
+              renderDistinguishStep();
+            } else {
+              launchConfetti();
+              unlockPart3();
+              document.getElementById('distinguishChallengeContainer').innerHTML = `
+                <div class="card" style="padding: 28px;">
+                  <div style="font-size: 3.5rem;">🏆</div>
+                  <h2 style="font-size: 1.6rem; color: #15803d; margin: 8px 0;">Gas Lab & Distinguishing Completed!</h2>
+                  <p style="font-size: 0.95rem; color: #475569; margin-bottom: 18px;">
+                    You have mastered testing Oxygen, Carbon Dioxide, Water, Nitrogen, and comparing O₂ vs CO₂! Part 3 is now UNLOCKED!
+                  </p>
+                  <button class="btn btn-green" onclick="directSwitchTab('apps')">
+                    Proceed to Part 3: Daily Uses ➡️
+                  </button>
+                </div>
+              `;
+            }
+          } else {
+            soundWrong();
+            alert("Not quite! Think about the properties of Oxygen vs Carbon Dioxide.");
+          }
+        };
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    /* ==========================================================
+       PART 3: DAILY APPLICATIONS (NO HINTS ON LEFT, PICS ON RIGHT)
+    ========================================================== */
+    const dailyAppsData = [
+      {
+        id: "ox_patient",
+        gas: "Oxygen (O₂)",
+        appText: "Helping hospital patients with breathing difficulties",
+        svg: `<svg viewBox="0 0 60 60" width="50" height="50"><rect width="60" height="60" rx="10" fill="#eff6ff"/><path d="M 20 28 C 20 20, 40 20, 40 28 L 36 44 C 36 48, 24 48, 24 44 Z" fill="#93c5fd" stroke="#2563eb" stroke-width="2"/><circle cx="30" cy="34" r="3" fill="#1d4ed8"/><path d="M 30 45 L 30 55" stroke="#60a5fa" stroke-width="3"/></svg>`
+      },
+      {
+        id: "ox_cut",
+        gas: "Oxygen (O₂)",
+        appText: "Mixed with fuel gas for high-temperature metal cutting torches",
+        svg: `<svg viewBox="0 0 60 60" width="50" height="50"><rect width="60" height="60" rx="10" fill="#fef2f2"/><path d="M 12 48 L 34 26 L 38 30 L 16 52 Z" fill="#64748b"/><polygon points="36,24 52,10 44,28" fill="#f97316"/><polygon points="38,23 48,14 43,25" fill="#fbbf24"/><circle cx="50" cy="8" r="2" fill="#ef4444"/><circle cx="54" cy="14" r="1.5" fill="#f59e0b"/></svg>`
+      },
+      {
+        id: "co2_fire",
+        gas: "Carbon dioxide (CO₂)",
+        appText: "Putting out fires (denser than air and does not support burning)",
+        svg: `<svg viewBox="0 0 60 60" width="50" height="50"><rect width="60" height="60" rx="10" fill="#fef2f2"/><rect x="22" y="20" width="16" height="32" rx="6" fill="#dc2626"/><rect x="24" y="14" width="12" height="6" fill="#1e293b"/><path d="M 32 14 L 44 22 L 42 26 L 32 18" stroke="#1e293b" stroke-width="2" fill="none"/><text x="30" y="38" font-size="8" font-weight="900" fill="#ffffff" text-anchor="middle">CO₂</text></svg>`
+      },
+      {
+        id: "co2_fog",
+        gas: "Carbon dioxide (CO₂)",
+        appText: "Solid dry ice sublimes directly into gas to produce stage fog effects",
+        svg: `<svg viewBox="0 0 60 60" width="50" height="50"><rect width="60" height="60" rx="10" fill="#f1f5f9"/><rect x="18" y="32" width="24" height="18" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><path d="M 10 32 C 10 24, 20 22, 25 25 C 28 20, 42 20, 45 25 C 52 24, 52 32, 48 35" fill="none" stroke="#94a3b8" stroke-dasharray="2 2" stroke-width="3"/></svg>`
+      },
+      {
+        id: "n2_chip",
+        gas: "Nitrogen (N₂)",
+        appText: "Filling potato chip food packages to prevent food from spoiling/oxidation",
+        svg: `<svg viewBox="0 0 60 60" width="50" height="50"><rect width="60" height="60" rx="10" fill="#fefce8"/><path d="M 16 14 L 44 14 L 40 48 L 20 48 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><ellipse cx="30" cy="30" rx="8" ry="5" fill="#fef08a"/><text x="30" y="33" font-size="6" font-weight="900" fill="#a16207" text-anchor="middle">CHIPS</text></svg>`
+      },
+      {
+        id: "n2_cryo",
+        gas: "Nitrogen (N₂)",
+        appText: "Liquid form (-196°C) for preserving living cells, tissues, and semen",
+        svg: `<svg viewBox="0 0 60 60" width="50" height="50"><rect width="60" height="60" rx="10" fill="#ecfeff"/><rect x="20" y="24" width="20" height="26" rx="6" fill="#06b6d4" stroke="#0891b2" stroke-width="2"/><rect x="25" y="16" width="10" height="8" rx="2" fill="#64748b"/><text x="30" y="40" font-size="8" font-weight="900" fill="#ffffff" text-anchor="middle">-196°</text></svg>`
+      },
+      {
+        id: "noble_bulb",
+        gas: "Noble Gas: Argon (Ar)",
+        appText: "Filling incandescent light bulbs to stop the metal filament from burning",
+        svg: `<svg viewBox="0 0 60 60" width="50" height="50"><rect width="60" height="60" rx="10" fill="#fefce8"/><ellipse cx="30" cy="24" rx="14" ry="14" fill="#fef08a" stroke="#eab308" stroke-width="2"/><rect x="25" y="38" width="10" height="8" fill="#94a3b8"/><path d="M 26 26 L 30 20 L 34 26" stroke="#ca8a04" stroke-width="1.5" fill="none"/></svg>`
+      },
+      {
+        id: "noble_balloon",
+        gas: "Noble Gas: Helium (He)",
+        appText: "Filling party balloons and airships safely due to very low density",
+        svg: `<svg viewBox="0 0 60 60" width="50" height="50"><rect width="60" height="60" rx="10" fill="#fdf2f8"/><ellipse cx="30" cy="22" rx="13" ry="16" fill="#f472b6" stroke="#db2777" stroke-width="2"/><polygon points="28,38 32,38 30,42" fill="#db2777"/><path d="M 30 42 Q 26 48, 32 54" stroke="#94a3b8" stroke-width="1.5" fill="none"/></svg>`
+      },
+      {
+        id: "noble_neon",
+        gas: "Noble Gas: Neon (Ne)",
+        appText: "Filling glowing advertising signs (neon lights) in city streets",
+        svg: `<svg viewBox="0 0 60 60" width="50" height="50"><rect width="60" height="60" rx="10" fill="#0f172a"/><path d="M 14 36 L 14 20 L 22 36 L 22 20" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M 30 20 L 44 20 M 30 28 L 40 28 M 30 36 L 44 36" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`
+      }
+    ];
+
+    let selectedLeftId = null;
+    let selectedLeftEl = null;
+    let selectedRightId = null;
+    let selectedRightEl = null;
+    let matchedPairs = 0;
+
+    function initMatchingGame() {
+      matchedPairs = 0;
+      selectedLeftId = null; selectedLeftEl = null;
+      selectedRightId = null; selectedRightEl = null;
+      document.getElementById('completionCard').style.display = 'none';
+
+      const sample = [...dailyAppsData].sort(() => 0.5 - Math.random()).slice(0, 5);
+
+      const colG = document.getElementById('colGases');
+      const colA = document.getElementById('colApps');
+      colG.innerHTML = '';
+      colA.innerHTML = '';
+
+      // LEFT COLUMN: PURE GAS NAME ONLY (NO GIVEAWAY WORD HINTS, NO PICS)
+      const left = [...sample].sort(() => 0.5 - Math.random());
+      left.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'app-match-card gas-only';
+        div.dataset.id = item.id;
+        div.innerHTML = `
+          <div style="font-weight:900; font-size:1.05rem; color:#0f172a; width: 100%; text-align: center;">
+            ${item.gas}
+          </div>
+        `;
+        div.onclick = () => {
+          if (div.classList.contains('matched')) return;
+          soundPop();
+          document.querySelectorAll('#colGases .app-match-card').forEach(c => c.classList.remove('selected'));
+          div.classList.add('selected');
+          selectedLeftId = item.id;
+          selectedLeftEl = div;
+          checkMatch();
+        };
+        colG.appendChild(div);
+      });
+
+      // RIGHT COLUMN: APPLICATION WITH ILLUSTRATIVE PICTURE BADGE
+      const right = [...sample].sort(() => 0.5 - Math.random());
+      right.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'app-match-card';
+        div.dataset.id = item.id;
+        div.innerHTML = `
+          <div class="app-pic-badge">${item.svg}</div>
+          <div style="font-size:0.86rem; font-weight:700; color:#334155; line-height: 1.35;">
+            ${item.appText}
+          </div>
+        `;
+        div.onclick = () => {
+          if (div.classList.contains('matched')) return;
+          soundPop();
+          document.querySelectorAll('#colApps .app-match-card').forEach(c => c.classList.remove('selected'));
+          div.classList.add('selected');
+          selectedRightId = item.id;
+          selectedRightEl = div;
+          checkMatch();
+        };
+        colA.appendChild(div);
+      });
+    }
+
+    function checkMatch() {
+      if (!selectedLeftId || !selectedRightId) return;
+
+      if (selectedLeftId === selectedRightId) {
+        soundCorrect();
+        selectedLeftEl.classList.replace('selected', 'matched');
+        selectedRightEl.classList.replace('selected', 'matched');
+        addXp(20);
+        matchedPairs++;
+        selectedLeftId = null; selectedLeftEl = null;
+        selectedRightId = null; selectedRightEl = null;
+
+        if (matchedPairs === 5) {
+          launchConfetti();
+          streak++;
+          document.getElementById('streakCount').textContent = streak;
+          document.getElementById('completionCard').style.display = 'block';
+        }
+      } else {
+        soundWrong();
+        const a = selectedLeftEl;
+        const b = selectedRightEl;
+        a.classList.add('wrong');
+        b.classList.add('wrong');
+        setTimeout(() => {
+          a.classList.remove('wrong', 'selected');
+          b.classList.remove('wrong', 'selected');
+        }, 400);
+        selectedLeftId = null; selectedLeftEl = null;
+        selectedRightId = null; selectedRightEl = null;
+      }
+    }
+
+    /* RECORD SUBMISSION */
+    async function submitLabResults() {
+      const name = document.getElementById('studentNameInput').value.trim() || "HK Student";
+      const btn = document.getElementById('submitDbBtn');
+      const st = document.getElementById('dbStatus');
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const record = {
+        id: "rec_" + Date.now(),
+        studentName: name,
+        score: totalXp,
+        streak: streak,
+        completedAt: new Date().toISOString()
+      };
+
+      try {
+        if (window.sayoSubmit && typeof window.sayoSubmit === 'function') {
+          await window.sayoSubmit({
+            responses: [
+              { question: "Total XP Earned", answer: String(totalXp), type: "short-answer" },
+              { question: "Student Name", answer: name, type: "short-answer" },
+              { question: "Completed Lab Tasks", answer: "Part 1 (Vocab), Part 2 (Gas Testing & O2 vs CO2), Part 3 (Daily Uses Matching)", type: "short-answer" }
+            ]
+          });
+        }
+        if (window.sayoDb && typeof window.sayoDb.append === 'function') {
+          await window.sayoDb.append('gas_lab_submissions', record);
+        } else {
+          localStorage.setItem('gas_lab_saved', JSON.stringify(record));
+        }
+        st.textContent = `✅ Result submitted successfully (${totalXp} XP)!`;
+        st.style.display = 'block';
+        btn.textContent = "Submitted ✔️";
+        soundCorrect();
+      } catch (e) {
+        st.textContent = `Saved record locally!`;
+        st.style.display = 'block';
+      }
+    }
+
+    /* CONFETTI ANIMATION */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pts = [];
+      const cols = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'];
+      for (let i = 0; i < 70; i++) {
+        pts.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          r: Math.random() * 6 + 4,
+          dx: (Math.random() - 0.5) * 14,
+          dy: (Math.random() - 0.7) * 16,
+          c: cols[Math.floor(Math.random() * cols.length)]
+        });
+      }
+      let frames = 0;
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pts.forEach(p => {
+          p.x += p.dx; p.y += p.dy; p.dy += 0.35;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.c; ctx.fill();
+        });
+        frames++;
+        if (frames < 75) requestAnimationFrame(loop);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      loop();
+    }
+  </script>
+</body>
+</html>
